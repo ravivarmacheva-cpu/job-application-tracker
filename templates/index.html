@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Application Tracker</title><link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head>
+<body><header><h1>Job Application Tracker</h1><p>Keep your job search organised.</p></header><main>
+{% with msgs=get_flashed_messages() %}{% for m in msgs %}<p class="flash">{{m}}</p>{% endfor %}{% endwith %}
+<div class="cards"><div class="card">Total applications<strong>{{total}}</strong></div><div class="card">Interviews<strong>{{interviews}}</strong></div><div class="card">Offers<strong>{{offers}}</strong></div></div>
+<section><h2>Add application</h2><form class="grid" method="post" action="/add">
+<label>Company<input name="company" required placeholder="ABC Technologies"></label><label>Role<input name="role" required placeholder="Python Developer"></label>
+<label>Applied date<input type="date" name="applied_date" required></label>
+<label>Status<select name="status">{% for s in ['Applied','Assessment','Interview','Offer','Rejected'] %}<option>{{s}}</option>{% endfor %}</select></label>
+<label>Job URL<input type="url" name="job_url" placeholder="https://..."></label><label>Notes<input name="notes" placeholder="Next step"></label><button>Save application</button></form></section>
+<section><h2>Applications</h2><form method="get" action="/search" class="search"><input name="q" placeholder="Search company or role"><button>Search</button><a class="btn" href="/">Clear</a></form>
+{% if jobs %}<div class="scroll"><table><tr><th>Company / role</th><th>Date</th><th>Status</th><th>Details</th><th></th></tr>
+{% for j in jobs %}<tr><td><b>{{j.company}}</b><br>{{j.role}}</td><td>{{j.applied_date}}</td><td><form method="post" action="/status/{{j.id}}"><select name="status" onchange="this.form.submit()">{% for s in ['Applied','Assessment','Interview','Offer','Rejected'] %}<option {% if j.status==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select></form></td>
+<td>{{j.notes}}{% if j.job_url %}<br><a href="{{j.job_url}}" target="_blank">Job link</a>{% endif %}</td><td><form method="post" action="/delete/{{j.id}}" onsubmit="return confirm('Delete this record?')"><button class="danger">Delete</button></form></td></tr>{% endfor %}</table></div>
+{% else %}<p class="muted">No records yet. Add your first application above.</p>{% endif %}</section>
+<p class="muted">Built with Python, Flask, SQLite, HTML and CSS.</p></main></body></html>
